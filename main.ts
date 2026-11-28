@@ -11,6 +11,16 @@ import { dirname } from "node:path";
 // who disappears without explanation.
 const WORD = "Ghosting";
 
-const outDir = process.env.OUTPUT_DIR ?? "/output";
+// Validate the entry before writing: the bounty wants exactly one word,
+// so trim it and refuse to emit anything empty or containing whitespace.
+const word = WORD.trim();
+if (word.length === 0 || /\s/.test(word)) {
+  console.error("entry must be exactly one non-empty word");
+  process.exit(1);
+}
+
+const rawOutDir = process.env.OUTPUT_DIR;
+const outDir = rawOutDir && rawOutDir.trim().length > 0 ? rawOutDir : "/output";
 mkdirSync(outDir, { recursive: true });
-writeFileSync(`${outDir}/entry.txt`, WORD, "utf8");
+writeFileSync(`${outDir}/entry.txt`, word, "utf8");
+console.error(`wrote "${word}" to ${outDir}/entry.txt`);
